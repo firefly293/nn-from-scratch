@@ -1,18 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-typedef double dtype;
+#include "../../include/linalg.h"
 
-typedef struct {
-    int rows;
-    int cols;
-    int size;
-    dtype *data;
-
-} Matrix;
-
-
-Matrix create_zero_matrix(int rows, int cols)
+// Creates a matrix with the specified dimensions and initializes it with zeros
+Matrix mat_create_zeros(int rows, int cols)
 {
     Matrix mat;
     mat.rows = rows;
@@ -25,4 +17,71 @@ Matrix create_zero_matrix(int rows, int cols)
     }
     return mat;
     
+}
+
+dtype* mat_idx(Matrix mat, int row, int col)
+{
+    if (row < 0 || row >= mat.rows || col < 0 || col >= mat.cols) {
+        fprintf(stderr, "Index out of bounds\n");
+        exit(EXIT_FAILURE);
+    }
+    return &mat.data[row * mat.cols + col];
+}
+
+void mat_free(Matrix* p_mat)
+{
+    free(p_mat->data);
+    p_mat->data = NULL;
+    p_mat->rows = 0;
+    p_mat->cols = 0;
+    p_mat->size = 0;
+}
+
+void mat_print(Matrix mat)
+{
+    for (int i = 0; i < mat.rows; i++) {
+        for (int j = 0; j < mat.cols; j++) {
+            printf("%lf ", *mat_idx(mat, i, j));
+        }
+        printf("\n");
+    }
+}
+
+void mat_add(Matrix* p_mat1, Matrix mat2)
+{
+    if (p_mat1->rows != mat2.rows || p_mat1->cols != mat2.cols) {
+        fprintf(stderr, "Matrix dimensions do not match for addition\n");
+        exit(EXIT_FAILURE);
+    }
+    for (int i = 0; i < p_mat1->size; i++) {
+        p_mat1->data[i] += mat2.data[i];
+    }
+}
+
+void mat_sub(Matrix* p_mat1, Matrix mat2)
+{
+    if (p_mat1->rows != mat2.rows || p_mat1->cols != mat2.cols) {
+        fprintf(stderr, "Matrix dimensions do not match for subtraction\n");
+        exit(EXIT_FAILURE);
+    }
+    for (int i = 0; i < p_mat1->size; i++) {
+        p_mat1->data[i] -= mat2.data[i];
+    }
+}
+
+Matrix mat_mult(Matrix mat1, Matrix mat2)
+{
+    if (mat1.cols != mat2.rows) {
+        fprintf(stderr, "Matrix dimensions do not match for multiplication\n");
+        exit(EXIT_FAILURE);
+    }
+    Matrix result = mat_create_zeros(mat1.rows, mat2.cols);
+    for (int i = 0; i < mat1.rows; i++) {
+        for (int j = 0; j < mat2.cols; j++) {
+            for (int k = 0; k < mat1.cols; k++) {
+                *mat_idx(result, i, j) += *mat_idx(mat1, i, k) * *mat_idx(mat2, k, j);
+            }
+        }
+    }
+    return result;
 }

@@ -1,0 +1,37 @@
+#ifndef _LINALG_H_INCLUDED
+#define _LINALG_H_INCLUDED
+
+
+typedef double dtype;
+
+typedef struct {
+    int rows;
+    int cols;
+    int size;
+    dtype *data;
+
+} Matrix;
+
+
+Matrix mat_create_zeros(int rows, int cols);
+
+// Returns a pointer to the element at the specified row and column
+dtype* mat_idx(Matrix mat, int row, int col);
+
+// Frees the memory allocated for the matrix
+void mat_free(Matrix* p_mat);
+
+// Prints the matrix to the console
+void mat_print(Matrix mat);
+
+// Adds mat2 to p_mat1 and stores the result in p_mat1
+void mat_add(Matrix* p_mat1, Matrix mat2);
+
+// Subtracts mat2 from p_mat1 and stores the result in p_mat1
+void mat_sub(Matrix* p_mat1, Matrix mat2);
+
+// Multiplies two matrices and returns the result
+Matrix mat_mult(Matrix mat1, Matrix mat2);
+
+#endif
+
