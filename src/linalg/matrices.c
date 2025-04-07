@@ -3,7 +3,6 @@
 
 #include "../../include/linalg.h"
 
-// Creates a matrix with the specified dimensions and initializes it with zeros
 Matrix mat_create_zeros(int rows, int cols)
 {
     Matrix mat;

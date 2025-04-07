@@ -13,6 +13,7 @@ typedef struct {
 } Matrix;
 
 
+// Creates a matrix with the specified dimensions and initializes it with zeros
 Matrix mat_create_zeros(int rows, int cols);
 
 // Returns a pointer to the element at the specified row and column
