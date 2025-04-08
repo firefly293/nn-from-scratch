@@ -67,8 +67,10 @@ Matrix ffnn_forward(FFNN *p_ffnn, Matrix input) {
         output = output_tmp;
         mat_add(&output, layer->biases);
 
-        // Apply activation function (ReLU)
-        relu_mat(&output);
+        // Apply activation function (ReLU) except for the last layer
+        if (i < p_ffnn->num_layers - 1) {
+            relu_mat(&output);
+        }
     }
 
     return output;
