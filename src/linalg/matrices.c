@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
 #include "../../include/linalg.h"
 
@@ -16,6 +17,29 @@ Matrix mat_create_zeros(int rows, int cols)
     }
     return mat;
     
+}
+
+Matrix mat_create_rand(int rows, int cols, dtype min, dtype max, unsigned int seed)
+{
+    Matrix mat;
+    mat.rows = rows;
+    mat.cols = cols;
+    mat.size = rows * cols;
+    mat.data = (dtype*)malloc(mat.size * sizeof(dtype));
+    if (mat.data == NULL) {
+        fprintf(stderr, "Memory allocation failed\n");
+        exit(EXIT_FAILURE);
+    }
+    if (seed != 0) {
+        srand(seed);
+    }
+    else {
+        srand((unsigned int)time(NULL));
+    }
+    for (int i = 0; i < mat.size; i++) {
+        mat.data[i] = min + ((dtype)rand() / RAND_MAX) * (max - min);
+    }
+    return mat;
 }
 
 dtype* mat_idx(Matrix mat, int row, int col)

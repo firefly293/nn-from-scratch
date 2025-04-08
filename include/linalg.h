@@ -16,6 +16,10 @@ typedef struct {
 // Creates a matrix with the specified dimensions and initializes it with zeros
 Matrix mat_create_zeros(int rows, int cols);
 
+// Creates a matrix with the specified dimensions and initializes it with random floating point numbers between a provided min and max, default is 0 and 1 if min and max are 0.
+// Takes a seed for the random number generator, will be current time if 0.
+Matrix mat_create_rand(int rows, int cols, dtype min, dtype max, unsigned int seed);
+
 // Returns a pointer to the element at the specified row and column
 dtype* mat_idx(Matrix mat, int row, int col);
 
