@@ -10,7 +10,7 @@
 dtype relu(dtype x);
 
 // Applies the ReLU activation function to the input matrix
-void relu_matrix(Matrix *p_mat);
+void relu_mat(Matrix *p_mat);
 
 #endif
 
