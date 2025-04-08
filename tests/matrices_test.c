@@ -45,12 +45,18 @@ int main() {
     printf("Result of multiplication:\n");
     mat_print(result);
 
+    // Test mat_create_rand
+    Matrix mat_rand = mat_create_rand(3, 3, 0.0, 1.0, 0);
+    printf("Random Matrix:\n");
+    mat_print(mat_rand);
+
     // Free allocated memory
     mat_free(&mat);
     mat_free(&mat2);
     mat_free(&mat3);
     mat_free(&mat4);
     mat_free(&result);
+    mat_free(&mat_rand);
 
     return EXIT_SUCCESS;
 }
