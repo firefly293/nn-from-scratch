@@ -35,12 +35,12 @@ int main() {
     assert(*mat_idx(mat, 1, 2) == 6.0);
 
     // Test mat_mult
-    Matrix mat4 = mat_create_zeros(4, 3);
+    Matrix mat4 = mat_create_zeros(3, 3);
     for (int i = 0; i < mat4.size; i++) {
         mat4.data[i] = (dtype)(i + 1);
     }
     
-    Matrix result = mat_mult(mat, mat4);
+    Matrix result = mat_mult(mat4, mat4);
     
     printf("Result of multiplication:\n");
     mat_print(result);

@@ -40,7 +40,7 @@ void mat_print(Matrix mat)
 {
     for (int i = 0; i < mat.rows; i++) {
         for (int j = 0; j < mat.cols; j++) {
-            printf("%lf ", *mat_idx(mat, i, j));
+            printf("%+10.3lf ", *mat_idx(mat, i, j));
         }
         printf("\n");
     }
