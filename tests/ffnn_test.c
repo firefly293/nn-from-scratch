@@ -15,6 +15,7 @@ int main() {
     // Print the dimensions of the layers
     for (int i = 0; i < num_layers; i++) {
         printf("Layer %d: %d -> %d\n", i + 1, ffnn.layers[i].in_features, ffnn.layers[i].out_features);
+        mat_print(ffnn.layers[i].weights);
     }
 
     // Test forward propagation
