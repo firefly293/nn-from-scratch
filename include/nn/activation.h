@@ -7,7 +7,7 @@
 #include "../linalg.h"
 
 // Applies the ReLU activation function to the input 
-void relu(dtype x);
+dtype relu(dtype x);
 
 // Applies the ReLU activation function to the input matrix
 void relu_matrix(Matrix *p_mat);
