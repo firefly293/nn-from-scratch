@@ -39,11 +39,4 @@ void ffnn_free(FFNN *p_ffnn);
 Matrix ffnn_forward(FFNN *p_ffnn, Matrix input);
 
 
-
-
-
-
-
-
-
 #endif
