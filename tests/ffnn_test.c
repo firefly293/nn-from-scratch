@@ -29,7 +29,7 @@ int main() {
     printf("Output matrix at each layer after forward propagation:\n");
     for (int i = 0; i < num_layers; i++) {
         printf("Layer %d output:\n", i + 1);
-        mat_print(ffnn.layers[i].outputs);
+        mat_print(ffnn.layers[i].activations);
     }
 
     // Free the memory allocated for the neural network

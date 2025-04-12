@@ -15,6 +15,8 @@ FFNNLayer ffnn_create_layer(int in_features, int out_features, int seed) {
     layer.biases_grad = mat_create_zeros(out_features, 1);
     layer.outputs = mat_create_zeros(out_features, 1);
     layer.outputs_grad = mat_create_zeros(out_features, 1);
+    layer.activations = mat_create_zeros(out_features, 1);
+    layer.activations_grad = mat_create_zeros(out_features, 1);
 
     return layer;
 }
@@ -26,6 +28,8 @@ void ffnn_free_layer(FFNNLayer *p_layer) {
     mat_free(&p_layer->biases_grad);
     mat_free(&p_layer->outputs);
     mat_free(&p_layer->outputs_grad);
+    mat_free(&p_layer->activations);
+    mat_free(&p_layer->activations_grad);
     p_layer->in_features = 0;
     p_layer->out_features = 0;
 }
@@ -96,6 +100,9 @@ void ffnn_zero_grad(FFNN *p_ffnn) {
         for (int j = 0; j < layer->outputs.rows; j++) {
             *mat_idx(layer->outputs_grad, j, 0) = 0.0;
         }
+        for (int j = 0; j < layer->activations.rows; j++) {
+            *mat_idx(layer->activations_grad, j, 0) = 0.0;
+        }
     }
 }
 
@@ -105,14 +112,14 @@ void ffnn_backprop(FFNN *p_ffnn, Matrix y_true) {
         exit(EXIT_FAILURE);
     }
 
-    Matrix y_pred = p_ffnn->layers[p_ffnn->num_layers - 1].outputs;
+    Matrix y_pred = p_ffnn->layers[p_ffnn->num_layers - 1].activations;
 
-    // Compute the gradient of the loss with respect to the output
+    // Compute the gradient of the loss with respect to the activations of the last layer
     // Assuming a simple mean squared error loss
     // MSE = 1/n * sum((y_pred - y_true)^2)
     // Gradient = 2/n * (y_pred - y_true)
     for (int i = 0; i < y_pred.rows; i++) {
-        *mat_idx(p_ffnn->layers[p_ffnn->num_layers - 1].outputs_grad, i, 0) += 
+        *mat_idx(p_ffnn->layers[p_ffnn->num_layers - 1].activations_grad, i, 0) += 
             2.0 / (dtype)y_pred.rows * 
             (*mat_idx(y_pred, i, 0) - *mat_idx(y_true, i, 0));
     }

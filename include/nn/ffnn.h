@@ -17,6 +17,8 @@ typedef struct {
     Matrix biases_grad; // Gradient of the biases
     Matrix outputs; // Activations of the neurons in the layer, used for backpropagation
     Matrix outputs_grad; // Gradient of the outputs
+    Matrix activations; // Activations of the layer
+    Matrix activations_grad; // Gradient of the activations
 } FFNNLayer;
 
 // Structure to represent a feedforward neural network
@@ -45,7 +47,7 @@ void ffnn_forward(FFNN *p_ffnn, Matrix input);
 // Function to zero out the gradients of the weights and biases
 void ffnn_zero_grad(FFNN *p_ffnn);
 
-// Function to perform backpropagation through the network for a single training example
+// Function to perform backpropagation through the network and compute gradients for a single training example
 void ffnn_backprop(FFNN *p_ffnn, Matrix y_true);
 
 
