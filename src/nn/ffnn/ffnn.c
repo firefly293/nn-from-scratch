@@ -79,11 +79,9 @@ void ffnn_forward(FFNN *p_ffnn, Matrix input) {
         layer->outputs = mat_mult(layer->weights, current_input);
         mat_add(&layer->outputs, layer->biases);
 
-        // Apply activation function (ReLU) except on last layer
-        if (i < p_ffnn->num_layers - 1) {
-            mat_copy(&layer->activations, layer->outputs);
-            relu_mat(&layer->outputs);
-        }
+        // Apply activation function (ReLU)
+        mat_copy(&layer->activations, layer->outputs);
+        relu_mat(&layer->outputs);
     }
 }
 
@@ -161,7 +159,21 @@ void ffnn_backprop(FFNN *p_ffnn, Matrix x, Matrix y_true) {
         }
 
 
-        // TODO: compute the gradient of the activations of the previous layer
+        // Compute the gradient of the activations of the previous layer
+        if (i == 0) {
+            break;
+        }
+
+        // prev_activations_grad = weights^T * outputs_grad
+        // Another way of putting it: A_i is the sum of each weight in its column multiplied by the output_grad
+        FFNNLayer* prev_layer = &p_ffnn->layers[i - 1];
+        for (int j = 0; j < prev_layer->activations_grad.rows; j++) {
+            for (int k = 0; k < layer->weights.rows; k++) {
+                *mat_idx(prev_layer->activations_grad, j, 0) += 
+                    *mat_idx(layer->weights, k, j) * 
+                    *mat_idx(layer->outputs_grad, k, 0);
+            }
+        }
 
     }
 
