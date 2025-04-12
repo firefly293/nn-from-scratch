@@ -108,3 +108,14 @@ Matrix mat_mult(Matrix mat1, Matrix mat2)
     }
     return result;
 }
+
+void mat_copy(Matrix* p_mat1, Matrix mat2)
+{
+    if (p_mat1->rows != mat2.rows || p_mat1->cols != mat2.cols) {
+        fprintf(stderr, "Matrix dimensions do not match for copy\n");
+        exit(EXIT_FAILURE);
+    }
+    for (int i = 0; i < p_mat1->size; i++) {
+        p_mat1->data[i] = mat2.data[i];
+    }
+}

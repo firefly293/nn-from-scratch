@@ -52,7 +52,7 @@ void ffnn_forward(FFNN *p_ffnn, Matrix input);
 void ffnn_zero_grad(FFNN *p_ffnn);
 
 // Function to perform backpropagation through the network and compute gradients for a single training example
-void ffnn_backprop(FFNN *p_ffnn, Matrix y_true);
+void ffnn_backprop(FFNN *p_ffnn, Matrix x,  Matrix y_true);
 
 
 #endif

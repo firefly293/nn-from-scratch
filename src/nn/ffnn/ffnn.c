@@ -81,6 +81,7 @@ void ffnn_forward(FFNN *p_ffnn, Matrix input) {
 
         // Apply activation function (ReLU) except on last layer
         if (i < p_ffnn->num_layers - 1) {
+            mat_copy(&layer->activations, layer->outputs);
             relu_mat(&layer->outputs);
         }
     }
@@ -106,9 +107,13 @@ void ffnn_zero_grad(FFNN *p_ffnn) {
     }
 }
 
-void ffnn_backprop(FFNN *p_ffnn, Matrix y_true) {
+void ffnn_backprop(FFNN *p_ffnn, Matrix x, Matrix y_true) {
     if (y_true.rows != p_ffnn->output_dim || y_true.cols != 1) {
         fprintf(stderr, "True output dimensions do not match the network's output dimension\n");
+        exit(EXIT_FAILURE);
+    }
+    if (x.rows != p_ffnn->input_dim || x.cols != 1) {
+        fprintf(stderr, "Input dimensions do not match the network's input dimension\n");
         exit(EXIT_FAILURE);
     }
 
@@ -143,7 +148,18 @@ void ffnn_backprop(FFNN *p_ffnn, Matrix y_true) {
                 *mat_idx(layer->outputs_grad, i, 0);
         }
 
-        // TODO: compute the gradient of the weights
+        // Compute the gradient of the weights
+        // weights_grad = outputs_grad * (previous layer activations)^T
+        // Another way of putting it: W_ij is output_grad[i] * prev_activations[j]
+        Matrix prev_activations = (i == 0) ? x : p_ffnn->layers[i - 1].activations;
+        for (int j = 0; j < layer->weights_grad.rows; j++) {
+            for (int k = 0; k < layer->weights_grad.cols; k++) {
+                *mat_idx(layer->weights_grad, j, k) += 
+                    *mat_idx(layer->outputs_grad, j, 0) * 
+                    *mat_idx(prev_activations, k, 0);
+            }
+        }
+
 
         // TODO: compute the gradient of the activations of the previous layer
 
