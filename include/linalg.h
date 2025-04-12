@@ -12,13 +12,6 @@ typedef struct {
 
 } Matrix;
 
-typedef struct {
-    int size;
-    int data_size;
-    dtype *data;
-} Vector;
-
-
 // Creates a matrix with the specified dimensions and initializes it with zeros
 Matrix mat_create_zeros(int rows, int cols);
 
@@ -43,9 +36,6 @@ void mat_sub(Matrix* p_mat1, Matrix mat2);
 
 // Multiplies two matrices and returns the result
 Matrix mat_mult(Matrix mat1, Matrix mat2);
-
-// Multiply a matrix with a vector and store the result in the vector if it has sufficient data size
-void mat_vec_mult(Matrix mat, Vector* p_vec);
 
 #endif
 

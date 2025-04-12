@@ -11,6 +11,7 @@ FFNNLayer ffnn_create_layer(int in_features, int out_features) {
     // Initialize weights and biases
     layer.weights = mat_create_rand(out_features, in_features, -0.5, 0.5, 0);
     layer.biases = mat_create_rand(out_features, 1, -0.5, 0.5, 0);
+    layer.outputs = mat_create_zeros(out_features, 1);
 
     return layer;
 }
@@ -18,6 +19,7 @@ FFNNLayer ffnn_create_layer(int in_features, int out_features) {
 void ffnn_free_layer(FFNNLayer *p_layer) {
     mat_free(&p_layer->weights);
     mat_free(&p_layer->biases);
+    mat_free(&p_layer->outputs);
     p_layer->in_features = 0;
     p_layer->out_features = 0;
 }
@@ -55,23 +57,21 @@ void ffnn_free(FFNN *p_ffnn) {
     p_ffnn->num_layers = 0;
 }
 
-Matrix ffnn_forward(FFNN *p_ffnn, Matrix input) {
-    Matrix output = input;
-    Matrix output_tmp;
-    for (int i = 0; i < p_ffnn->num_layers; i++) {
-        FFNNLayer *layer = &p_ffnn->layers[i];
-
-        // Compute the linear transformation
-        output_tmp = mat_mult(layer->weights, output);
-        mat_free(&output);
-        output = output_tmp;
-        mat_add(&output, layer->biases);
-
-        // Apply activation function (ReLU) except for the last layer
-        if (i < p_ffnn->num_layers - 1) {
-            relu_mat(&output);
-        }
+void ffnn_forward(FFNN *p_ffnn, Matrix input) {
+    if (input.rows != p_ffnn->input_dim || input.cols != 1) {
+        fprintf(stderr, "Input dimensions do not match the network's input dimension\n");
+        exit(EXIT_FAILURE);
     }
 
-    return output;
+    for (int i = 0; i < p_ffnn->num_layers; i++) {
+        FFNNLayer *layer = &p_ffnn->layers[i];
+        Matrix current_input = (i == 0) ? input : p_ffnn->layers[i - 1].outputs;
+        layer->outputs = mat_mult(layer->weights, input);
+        mat_add(&layer->outputs, layer->biases);
+
+        // Apply activation function (ReLU) except on last layer
+        if (i < p_ffnn->num_layers - 1) {
+            relu_mat(&layer->outputs);
+        }
+    }
 }

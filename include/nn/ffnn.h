@@ -13,6 +13,7 @@ typedef struct {
     int out_features;
     Matrix weights;  // Weights of the layer
     Matrix biases;   // Biases of the layer
+    Matrix outputs; // Activations of the neurons in the layer, used for backpropagation
 } FFNNLayer;
 
 // Structure to represent a feedforward neural network
@@ -36,7 +37,7 @@ FFNN ffnn_create(int input_dim, int num_layers, int* layer_dims);
 void ffnn_free(FFNN *p_ffnn);
 
 // Function to perform forward propagation through the network
-Matrix ffnn_forward(FFNN *p_ffnn, Matrix input);
+void ffnn_forward(FFNN *p_ffnn, Matrix input);
 
 
 #endif
