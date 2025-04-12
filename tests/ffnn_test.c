@@ -19,13 +19,16 @@ int main() {
     }
 
     // Test forward propagation
-    Matrix input = mat_create_rand(input_dim, 1, -1, 1, 0);
+    Matrix input = mat_create_rand(input_dim, 1, -1, 1, 1);
     printf("Input matrix:\n");
     mat_print(input);
 
-    Matrix output = ffnn_forward(&ffnn, input);
-    printf("Output matrix after forward propagation:\n");
-    mat_print(output);
+    ffnn_forward(&ffnn, input);
+    printf("Output matrix at each layer after forward propagation:\n");
+    for (int i = 0; i < num_layers; i++) {
+        printf("Layer %d output:\n", i + 1);
+        mat_print(ffnn.layers[i].outputs);
+    }
 
     // Free the memory allocated for the neural network
     ffnn_free(&ffnn);

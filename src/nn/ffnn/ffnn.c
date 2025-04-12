@@ -66,7 +66,7 @@ void ffnn_forward(FFNN *p_ffnn, Matrix input) {
     for (int i = 0; i < p_ffnn->num_layers; i++) {
         FFNNLayer *layer = &p_ffnn->layers[i];
         Matrix current_input = (i == 0) ? input : p_ffnn->layers[i - 1].outputs;
-        layer->outputs = mat_mult(layer->weights, input);
+        layer->outputs = mat_mult(layer->weights, current_input);
         mat_add(&layer->outputs, layer->biases);
 
         // Apply activation function (ReLU) except on last layer
