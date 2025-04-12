@@ -10,16 +10,22 @@ FFNNLayer ffnn_create_layer(int in_features, int out_features, int seed) {
 
     // Initialize weights and biases
     layer.weights = mat_create_rand(out_features, in_features, -0.5, 0.5, seed);
+    layer.weights_grad = mat_create_zeros(out_features, in_features);
     layer.biases = mat_create_rand(out_features, 1, -0.5, 0.5, seed);
+    layer.biases_grad = mat_create_zeros(out_features, 1);
     layer.outputs = mat_create_zeros(out_features, 1);
+    layer.outputs_grad = mat_create_zeros(out_features, 1);
 
     return layer;
 }
 
 void ffnn_free_layer(FFNNLayer *p_layer) {
     mat_free(&p_layer->weights);
+    mat_free(&p_layer->weights_grad);
     mat_free(&p_layer->biases);
+    mat_free(&p_layer->biases_grad);
     mat_free(&p_layer->outputs);
+    mat_free(&p_layer->outputs_grad);
     p_layer->in_features = 0;
     p_layer->out_features = 0;
 }
@@ -74,4 +80,42 @@ void ffnn_forward(FFNN *p_ffnn, Matrix input) {
             relu_mat(&layer->outputs);
         }
     }
+}
+
+void ffnn_zero_grad(FFNN *p_ffnn) {
+    for (int i = 0; i < p_ffnn->num_layers; i++) {
+        FFNNLayer *layer = &p_ffnn->layers[i];
+        for (int j = 0; j < layer->weights.rows; j++) {
+            for (int k = 0; k < layer->weights.cols; k++) {
+                *mat_idx(layer->weights_grad, j, k) = 0.0;
+            }
+        }
+        for (int j = 0; j < layer->biases.rows; j++) {
+            *mat_idx(layer->biases_grad, j, 0) = 0.0;
+        }
+        for (int j = 0; j < layer->outputs.rows; j++) {
+            *mat_idx(layer->outputs_grad, j, 0) = 0.0;
+        }
+    }
+}
+
+void ffnn_backprop(FFNN *p_ffnn, Matrix y_true) {
+    if (y_true.rows != p_ffnn->output_dim || y_true.cols != 1) {
+        fprintf(stderr, "True output dimensions do not match the network's output dimension\n");
+        exit(EXIT_FAILURE);
+    }
+
+    Matrix y_pred = p_ffnn->layers[p_ffnn->num_layers - 1].outputs;
+
+    // Compute the gradient of the loss with respect to the output
+    // Assuming a simple mean squared error loss
+    // MSE = 1/n * sum((y_pred - y_true)^2)
+    // Gradient = 2/n * (y_pred - y_true)
+    for (int i = 0; i < y_pred.rows; i++) {
+        *mat_idx(p_ffnn->layers[p_ffnn->num_layers - 1].outputs_grad, i, 0) += 
+            2.0 / (dtype)y_pred.rows * 
+            (*mat_idx(y_pred, i, 0) - *mat_idx(y_true, i, 0));
+    }
+
+
 }
