@@ -25,13 +25,13 @@ typedef struct {
 } FFNN;
 
 // Function to create a new fully connected layer
-FFNNLayer ffnn_create_layer(int in_features, int out_features);
+FFNNLayer ffnn_create_layer(int in_features, int out_features, int seed);
 
 // Function to free the memory allocated for a fully connected layer
 void ffnn_free_layer(FFNNLayer *p_layer);
 
 // Function to create a new feedforward neural network
-FFNN ffnn_create(int input_dim, int num_layers, int* layer_dims);
+FFNN ffnn_create(int input_dim, int num_layers, int* layer_dims, int seed);
 
 // Function to free the memory allocated for a feedforward neural network
 void ffnn_free(FFNN *p_ffnn);

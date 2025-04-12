@@ -9,8 +9,10 @@ int main() {
     int layer_dims[] = {5, 2}; // Example: 3 input features, 5 hidden units, 2 output features
     int num_layers = sizeof(layer_dims) / sizeof(layer_dims[0]);
 
+    int seed = 1;
+
     // Create a feedforward neural network
-    FFNN ffnn = ffnn_create(3, num_layers, layer_dims);
+    FFNN ffnn = ffnn_create(3, num_layers, layer_dims, seed);
 
     // Print the dimensions of the layers
     for (int i = 0; i < num_layers; i++) {
@@ -19,7 +21,7 @@ int main() {
     }
 
     // Test forward propagation
-    Matrix input = mat_create_rand(input_dim, 1, -1, 1, 1);
+    Matrix input = mat_create_rand(input_dim, 1, -1, 1, seed);
     printf("Input matrix:\n");
     mat_print(input);
 
