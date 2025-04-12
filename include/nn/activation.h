@@ -12,5 +12,8 @@ dtype relu(dtype x);
 // Applies the ReLU activation function to the input matrix
 void relu_mat(Matrix *p_mat);
 
+// Computes the derivative of the ReLU activation function
+dtype relu_derivative(dtype x);
+
 #endif
 

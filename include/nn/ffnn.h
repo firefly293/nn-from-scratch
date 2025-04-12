@@ -11,12 +11,16 @@
 typedef struct {
     int in_features;
     int out_features;
+
     Matrix weights;  // Weights of the layer
     Matrix weights_grad; // Gradient of the weights
+    
     Matrix biases;   // Biases of the layer
     Matrix biases_grad; // Gradient of the biases
+
     Matrix outputs; // Activations of the neurons in the layer, used for backpropagation
     Matrix outputs_grad; // Gradient of the outputs
+
     Matrix activations; // Activations of the layer
     Matrix activations_grad; // Gradient of the activations
 } FFNNLayer;

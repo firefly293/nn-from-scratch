@@ -13,3 +13,7 @@ void relu_mat(Matrix *p_mat) {
         p_mat->data[i] = relu(p_mat->data[i]);
     }
 }
+
+dtype relu_derivative(dtype x) {
+    return x > 0 ? 1 : 0;
+}

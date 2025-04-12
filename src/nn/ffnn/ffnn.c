@@ -124,5 +124,30 @@ void ffnn_backprop(FFNN *p_ffnn, Matrix y_true) {
             (*mat_idx(y_pred, i, 0) - *mat_idx(y_true, i, 0));
     }
 
+    // Backpropagation through the layers
+    for (int i = p_ffnn->num_layers - 1; i >= 0; i--) {
+        FFNNLayer *layer = &p_ffnn->layers[i];
+
+        // compute the gradient of the outputs
+        // which is activations_grad * derivative of the activation function
+        for (int i = 0; i < layer->outputs_grad.rows; i++) {
+            *mat_idx(layer->outputs_grad, i, 0) = 
+                *mat_idx(layer->activations_grad, i, 0) * 
+                relu_derivative(*mat_idx(layer->activations, i, 0));
+        }
+
+        // compute the gradient of the biases
+        // biases_grad = outputs_grad
+        for (int i = 0; i < layer->biases_grad.rows; i++) {
+            *mat_idx(layer->biases_grad, i, 0) += 
+                *mat_idx(layer->outputs_grad, i, 0);
+        }
+
+        // TODO: compute the gradient of the weights
+
+        // TODO: compute the gradient of the activations of the previous layer
+
+    }
+
 
 }
