@@ -81,7 +81,7 @@ void ffnn_forward(FFNN *p_ffnn, Matrix input) {
 
         // Apply activation function (ReLU)
         mat_copy(&layer->activations, layer->outputs);
-        relu_mat(&layer->outputs);
+        relu_mat(&layer->activations);
     }
 }
 
