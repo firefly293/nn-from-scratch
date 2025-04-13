@@ -37,11 +37,11 @@ void mat_sub(Matrix* p_mat1, Matrix mat2);
 // Multiplies two matrices and returns the result
 Matrix mat_mult(Matrix mat1, Matrix mat2);
 
-// Copies the contents of mat2 to p_mat1
-void mat_copy(Matrix* p_mat1, Matrix mat2);
-
 // Multiplies a matrix by a scalar
 void mat_mult_scalar(Matrix* p_mat, dtype scalar);
+
+// Copies the contents of mat2 to p_mat1
+void mat_copy(Matrix* p_mat1, Matrix mat2);
 
 #endif
 
