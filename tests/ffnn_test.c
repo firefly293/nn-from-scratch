@@ -7,9 +7,9 @@ int main() {
     int seed = 1;
 
     // Create a FFNN trained on the XOR problem
-    // Input: 2, Hidden: 2, Output: 1
+    // Input: 2, Hidden: 4, Output: 1
     int input_dim = 2;
-    int layer_dims[] = { 2, 1};
+    int layer_dims[] = { 30, 1};
     int num_layers = sizeof(layer_dims) / sizeof(layer_dims[0]);
 
     // Create the feedforward neural network
@@ -27,12 +27,49 @@ int main() {
         printf("\n");
     }
 
-    // Create a sample input and output for the XOR problem
-    // Input: [0, 0], Output: [0]
-    Matrix x = mat_create_zeros(input_dim, 1);
-    Matrix y_true = mat_create_zeros(1, 1);
+    // Create training data for the XOR problem
+    Matrix x[4];
+    x[0] = mat_create_zeros(2, 1); // [0, 0]
+    x[1] = mat_create_zeros(2, 1); // [0, 1]
+    x[2] = mat_create_zeros(2, 1); // [1, 0]
+    x[3] = mat_create_zeros(2, 1); // [1, 1]
 
-    ffnn_forward(&ffnn, x);
+    *mat_idx(x[1], 1, 0) = 1.0;
+    *mat_idx(x[2], 0, 0) = 1.0;
+    *mat_idx(x[3], 1, 0) = 1.0;
+    *mat_idx(x[3], 0, 0) = 1.0;
+
+    Matrix y_true[4];
+    y_true[0] = mat_create_zeros(1, 1); // [0]
+    y_true[1] = mat_create_zeros(1, 1); // [1]
+    y_true[2] = mat_create_zeros(1, 1); // [1]
+    y_true[3] = mat_create_zeros(1, 1); // [0]
+
+    *mat_idx(y_true[1], 0, 0) = 1.0;
+    *mat_idx(y_true[2], 0, 0) = 1.0;
+
+
+
+    // Train the network
+    int batch_size = 4;
+    int num_epochs = 10000;
+    dtype learning_rate = 0.001;
+    ffnn_train(&ffnn, 4, x, y_true, num_epochs, learning_rate, batch_size, 1);
+
+    // Print each layer and its weights and biases
+    printf("Feedforward Neural Network:\n");
+    for (int i = 0; i < ffnn.num_layers; i++) {
+        FFNNLayer layer = ffnn.layers[i];
+        printf("Layer %d:\n", i);
+        printf("Weights:\n");
+        mat_print(layer.weights);
+        printf("Biases:\n");
+        mat_print(layer.biases);
+        printf("\n");
+    }
+
+    int example = 2;
+    ffnn_forward(&ffnn, x[example]);
 
     printf("\nForward pass output:\n");
     for (int i = 0; i < ffnn.num_layers; i++) {
@@ -47,7 +84,9 @@ int main() {
 
     // Perform backpropagation
     ffnn_zero_grad(&ffnn);
-    ffnn_backprop(&ffnn, x, y_true);
+    ffnn_forward(&ffnn, x[example]);
+    ffnn_backprop(&ffnn, x[example], y_true[example]);
+    // ffnn_backprop_batch(&ffnn, 4, x, y_true);
 
     printf("\nBackpropagation gradients:\n");
     for (int i = 0; i < ffnn.num_layers; i++) {
