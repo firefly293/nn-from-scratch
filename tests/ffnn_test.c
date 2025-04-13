@@ -4,12 +4,12 @@
 #include "../include/nn/ffnn.h"
 
 int main() {
-    int seed = 1;
+    int seed = 3;
 
     // Create a FFNN trained on the XOR problem
-    // Input: 2, Hidden: 4, Output: 1
+    // Input: 2, Hidden: 5, Output: 1
     int input_dim = 2;
-    int layer_dims[] = { 30, 1};
+    int layer_dims[] = { 5, 1};
     int num_layers = sizeof(layer_dims) / sizeof(layer_dims[0]);
 
     // Create the feedforward neural network
@@ -51,9 +51,9 @@ int main() {
 
 
     // Train the network
-    int batch_size = 4;
+    int batch_size = 1;
     int num_epochs = 10000;
-    dtype learning_rate = 0.001;
+    dtype learning_rate = 0.0001;
     ffnn_train(&ffnn, 4, x, y_true, num_epochs, learning_rate, batch_size, 1);
 
     // Print each layer and its weights and biases
@@ -68,7 +68,7 @@ int main() {
         printf("\n");
     }
 
-    int example = 2;
+    int example = 1;
     ffnn_forward(&ffnn, x[example]);
 
     printf("\nForward pass output:\n");
@@ -84,7 +84,7 @@ int main() {
 
     // Perform backpropagation
     ffnn_zero_grad(&ffnn);
-    ffnn_forward(&ffnn, x[example]);
+    // ffnn_forward(&ffnn, x[example]);
     ffnn_backprop(&ffnn, x[example], y_true[example]);
     // ffnn_backprop_batch(&ffnn, 4, x, y_true);
 

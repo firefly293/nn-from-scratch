@@ -79,9 +79,11 @@ void ffnn_forward(FFNN *p_ffnn, Matrix input) {
         layer->outputs = mat_mult(layer->weights, current_input);
         mat_add(&layer->outputs, layer->biases);
 
-        // Apply activation function (ReLU)
+        // Apply activation function (ReLU) except last layer
         mat_copy(&layer->activations, layer->outputs);
-        relu_mat(&layer->activations);
+        if (i < p_ffnn->num_layers - 1) {
+            relu_mat(&layer->activations);
+        }
     }
 }
 
@@ -133,18 +135,20 @@ void ffnn_backprop(FFNN *p_ffnn, Matrix x, Matrix y_true) {
 
         // compute the gradient of the outputs
         // which is activations_grad * derivative of the activation function
-        for (int i = 0; i < layer->outputs_grad.rows; i++) {
-            *mat_idx(layer->outputs_grad, i, 0) += 
-                *mat_idx(layer->activations_grad, i, 0) * 
-                relu_derivative(*mat_idx(layer->outputs, i, 0));
+        // except last layer
+        if (i == p_ffnn->num_layers - 1) {
+            mat_add(&layer->outputs_grad, layer->activations_grad);
+        } else {
+            for (int j = 0; j < layer->outputs_grad.rows; j++) {
+                *mat_idx(layer->outputs_grad, j, 0) += 
+                    *mat_idx(layer->activations_grad, j, 0) * 
+                    relu_derivative(*mat_idx(layer->outputs, j, 0));
+            }
         }
 
         // compute the gradient of the biases
         // biases_grad = outputs_grad
-        for (int i = 0; i < layer->biases_grad.rows; i++) {
-            *mat_idx(layer->biases_grad, i, 0) += 
-                *mat_idx(layer->outputs_grad, i, 0);
-        }
+        mat_add(&layer->biases_grad, layer->outputs_grad);
 
         // Compute the gradient of the weights
         // weights_grad = outputs_grad * (previous layer activations)^T
