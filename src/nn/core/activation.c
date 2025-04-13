@@ -17,3 +17,19 @@ void relu_mat(Matrix *p_mat) {
 dtype relu_derivative(dtype x) {
     return x >= 0 ? 1 : 0;
 }
+
+dtype leaky_relu(dtype x) {
+    dtype alpha = 0.01;
+    return x > 0 ? x : alpha * x;
+}
+
+void leaky_relu_mat(Matrix *p_mat) {
+    for (int i = 0; i < p_mat->size; i++) {
+        p_mat->data[i] = leaky_relu(p_mat->data[i]);
+    }
+}
+
+dtype leaky_relu_derivative(dtype x) {
+    dtype alpha = 0.01;
+    return x > 0 ? 1 : alpha;
+}
