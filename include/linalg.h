@@ -40,5 +40,8 @@ Matrix mat_mult(Matrix mat1, Matrix mat2);
 // Copies the contents of mat2 to p_mat1
 void mat_copy(Matrix* p_mat1, Matrix mat2);
 
+// Multiplies a matrix by a scalar
+void mat_mult_scalar(Matrix* p_mat, dtype scalar);
+
 #endif
 

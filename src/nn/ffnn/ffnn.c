@@ -179,3 +179,61 @@ void ffnn_backprop(FFNN *p_ffnn, Matrix x, Matrix y_true) {
 
 
 }
+
+
+void ffnn_backprop_batch(FFNN *p_ffnn, int batch_size, Matrix* x, Matrix* y_true) {
+
+    // Accumulate gradients for each training example
+    for (int i = 0; i < batch_size; i++) {
+        ffnn_forward(p_ffnn, x[i]);
+        ffnn_backprop(p_ffnn, x[i], y_true[i]);
+    }
+
+    // Average the gradients over the batch
+    for (int i = 0; i < p_ffnn->num_layers; i++) {
+        FFNNLayer *layer = &p_ffnn->layers[i];
+        for (int j = 0; j < layer->weights_grad.size; j++) {
+            layer->weights_grad.data[j] /= (dtype)batch_size;
+        }
+        for (int j = 0; j < layer->biases_grad.size; j++) {
+            layer->biases_grad.data[j] /= (dtype)batch_size;
+        }
+        for (int j = 0; j < layer->outputs_grad.size; j++) {
+            layer->outputs_grad.data[j] /= (dtype)batch_size;
+        }
+        for (int j = 0; j < layer->activations_grad.size; j++) {
+            layer->activations_grad.data[j] /= (dtype)batch_size;
+        }
+    }
+}
+
+dtype ffnn_loss(Matrix y_pred, Matrix y_true) {
+    if (y_pred.rows != y_true.rows || y_pred.cols != y_true.cols) {
+        fprintf(stderr, "Predicted and true output dimensions do not match\n");
+        exit(EXIT_FAILURE);
+    }
+    dtype loss = 0.0;
+    for (int i = 0; i < y_pred.rows; i++) {
+        loss += (*mat_idx(y_pred, i, 0) - *mat_idx(y_true, i, 0)) *
+                (*mat_idx(y_pred, i, 0) - *mat_idx(y_true, i, 0));
+    }
+    return loss / (dtype)y_pred.rows;
+}
+
+void ffnn_train(FFNN *p_ffnn, int num_data, Matrix* x, Matrix* y_true, int num_epochs, dtype learning_rate, int batch_size) {
+    for (int epoch = 0; epoch < num_epochs; epoch++) {
+        for (int i = 0; i < num_data; i += batch_size) {
+            ffnn_zero_grad(p_ffnn);
+            int current_batch_size = (i + batch_size > num_data) ? num_data - i : batch_size;
+            ffnn_backprop_batch(p_ffnn, current_batch_size, &x[i], &y_true[i]);
+            // Update weights and biases
+            for (int j = 0; j < p_ffnn->num_layers; j++) {
+                FFNNLayer *layer = &p_ffnn->layers[j];
+                mat_mult_scalar(&layer->weights_grad, -learning_rate);
+                mat_mult_scalar(&layer->biases_grad, -learning_rate);
+                mat_add(&layer->weights, layer->weights_grad);
+                mat_add(&layer->biases, layer->biases_grad);
+            }
+        }
+    }
+}

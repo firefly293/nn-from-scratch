@@ -119,3 +119,10 @@ void mat_copy(Matrix* p_mat1, Matrix mat2)
         p_mat1->data[i] = mat2.data[i];
     }
 }
+
+void mat_mult_scalar(Matrix* p_mat, dtype scalar)
+{
+    for (int i = 0; i < p_mat->size; i++) {
+        p_mat->data[i] *= scalar;
+    }
+}
