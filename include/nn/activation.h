@@ -29,6 +29,16 @@ void leaky_relu_mat(Matrix *p_mat);
 dtype leaky_relu_derivative(dtype x);
 
 
+// Applies a polynomial approximation of the sigmoid activation function to the input
+dtype approx_sigmoid(dtype x);
+
+// Applies a polynomial approximation of the sigmoid activation function to the input matrix
+void approx_sigmoid_mat(Matrix *p_mat);
+
+// Computes the derivative of the polynomial approximation of the sigmoid activation function
+dtype approx_sigmoid_derivative(dtype x);
+
+
 // Applies the identity activation function to the input
 dtype identity(dtype x);
 

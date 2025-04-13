@@ -13,7 +13,11 @@ int main() {
     int num_layers = sizeof(layer_dims) / sizeof(layer_dims[0]);
 
     // Create the feedforward neural network
-    FFNN ffnn = ffnn_create(input_dim, num_layers, layer_dims, seed);
+    FFNN ffnn = ffnn_create(input_dim, num_layers, layer_dims, seed,
+                            leaky_relu_mat,
+                            leaky_relu_derivative,
+                            identity_mat,
+                            identity_derivative);
 
     // Print each layer and its weights and biases
     printf("Feedforward Neural Network:\n");
