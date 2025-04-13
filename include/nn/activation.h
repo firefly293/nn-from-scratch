@@ -6,6 +6,9 @@
 
 #include "../linalg.h"
 
+typedef void (*activation_func)(Matrix *p_mat);
+typedef dtype (*activation_derivative_func)(dtype x);
+
 // Applies the ReLU activation function to the input 
 dtype relu(dtype x);
 

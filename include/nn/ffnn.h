@@ -29,8 +29,16 @@ typedef struct {
 typedef struct {
     int input_dim;  // Number of input features
     int output_dim; // Number of output features
+
     int num_layers;  // Number of layers in the network
     FFNNLayer *layers;   // Array of layers
+
+    activation_func activation; // Activation function for all layers except the last
+    activation_derivative_func activation_derivative; // Derivative of the activation function
+
+    activation_func output_activation; // Activation function for the last layer
+    activation_derivative_func output_activation_derivative; // Derivative of the activation function for the last layer
+
 } FFNN;
 
 // Function to create a new fully connected layer
@@ -40,7 +48,11 @@ FFNNLayer ffnn_create_layer(int in_features, int out_features, int seed);
 void ffnn_free_layer(FFNNLayer *p_layer);
 
 // Function to create a new feedforward neural network
-FFNN ffnn_create(int input_dim, int num_layers, int* layer_dims, int seed);
+FFNN ffnn_create(int input_dim, int num_layers, int* layer_dims, int seed,
+                 activation_func activation, 
+                 activation_derivative_func activation_derivative, 
+                 activation_func output_activation, 
+                 activation_derivative_func output_activation_derivative);
 
 // Function to free the memory allocated for a feedforward neural network
 void ffnn_free(FFNN *p_ffnn);

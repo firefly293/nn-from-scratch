@@ -4,9 +4,6 @@
 #include "../../../include/linalg.h"
 #include "../../../include/nn/activation.h"
 
-typedef void (*activation_func)(Matrix *p_mat);
-typedef dtype (*activation_derivative_func)(dtype x);
-
 dtype relu(dtype x) {
     return x > 0 ? x : 0;
 }

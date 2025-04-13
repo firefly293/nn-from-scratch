@@ -34,7 +34,11 @@ void ffnn_free_layer(FFNNLayer *p_layer) {
     p_layer->out_features = 0;
 }
 
-FFNN ffnn_create(int input_dim, int num_layers, int* layer_dims, int seed) {
+FFNN ffnn_create(int input_dim, int num_layers, int* layer_dims, int seed,
+                 activation_func activation, 
+                 activation_derivative_func activation_derivative, 
+                 activation_func output_activation, 
+                 activation_derivative_func output_activation_derivative) {
     FFNN ffnn;
     ffnn.input_dim = input_dim;
     ffnn.num_layers = num_layers;
@@ -53,6 +57,13 @@ FFNN ffnn_create(int input_dim, int num_layers, int* layer_dims, int seed) {
         int out_features = layer_dims[i];
         ffnn.layers[i] = ffnn_create_layer(in_features, out_features, seed);
     }
+
+    // Set activation functions
+    ffnn.activation = activation;
+    ffnn.activation_derivative = activation_derivative;
+
+    ffnn.output_activation = output_activation;
+    ffnn.output_activation_derivative = output_activation_derivative;
 
     return ffnn;
 }
@@ -79,10 +90,13 @@ void ffnn_forward(FFNN *p_ffnn, Matrix input) {
         layer->outputs = mat_mult(layer->weights, current_input);
         mat_add(&layer->outputs, layer->biases);
 
-        // Apply activation function (ReLU) except last layer
+        // Apply activation function
         mat_copy(&layer->activations, layer->outputs);
         if (i < p_ffnn->num_layers - 1) {
-            relu_mat(&layer->activations);
+            p_ffnn->activation(&layer->activations);
+        }
+        else {
+            p_ffnn->output_activation(&layer->activations);
         }
     }
 }
@@ -135,15 +149,12 @@ void ffnn_backprop(FFNN *p_ffnn, Matrix x, Matrix y_true) {
 
         // compute the gradient of the outputs
         // which is activations_grad * derivative of the activation function
-        // except last layer
-        if (i == p_ffnn->num_layers - 1) {
-            mat_add(&layer->outputs_grad, layer->activations_grad);
-        } else {
-            for (int j = 0; j < layer->outputs_grad.rows; j++) {
-                *mat_idx(layer->outputs_grad, j, 0) += 
-                    *mat_idx(layer->activations_grad, j, 0) * 
-                    relu_derivative(*mat_idx(layer->outputs, j, 0));
-            }
+        activation_derivative_func cur_activation_derivative = (i == p_ffnn->num_layers - 1) ?
+            p_ffnn->output_activation_derivative : p_ffnn->activation_derivative;
+        for (int j = 0; j < layer->outputs_grad.rows; j++) {
+            *mat_idx(layer->outputs_grad, j, 0) += 
+                *mat_idx(layer->activations_grad, j, 0) * 
+                cur_activation_derivative(*mat_idx(layer->outputs, j, 0));
         }
 
         // compute the gradient of the biases
