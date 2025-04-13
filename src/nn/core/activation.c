@@ -33,3 +33,16 @@ dtype leaky_relu_derivative(dtype x) {
     dtype alpha = 0.01;
     return x > 0 ? 1 : alpha;
 }
+
+dtype identity(dtype x) {
+    return x;
+}
+
+void identity_mat(Matrix *p_mat) {
+    // No operation needed for identity activation
+    return;
+}
+
+dtype identity_derivative(dtype x) {
+    return 1;
+}

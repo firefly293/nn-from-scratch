@@ -25,5 +25,15 @@ void leaky_relu_mat(Matrix *p_mat);
 // Computes the derivative of the leaky ReLU activation function
 dtype leaky_relu_derivative(dtype x);
 
+
+// Applies the identity activation function to the input
+dtype identity(dtype x);
+
+// Applies the identity activation function to the input matrix
+void identity_mat(Matrix *p_mat);
+
+// Computes the derivative of the identity activation function
+dtype identity_derivative(dtype x);
+
 #endif
 
