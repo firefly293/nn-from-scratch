@@ -109,6 +109,26 @@ Matrix mat_mult(Matrix mat1, Matrix mat2)
     return result;
 }
 
+void mat_mult_inplace(Matrix* p_res, Matrix mat1, Matrix mat2)
+{
+    if (mat1.cols != mat2.rows) {
+        fprintf(stderr, "Matrix dimensions do not match for multiplication\n");
+        exit(EXIT_FAILURE);
+    }
+    if (p_res->rows != mat1.rows || p_res->cols != mat2.cols) {
+        fprintf(stderr, "Result matrix dimensions do not match for multiplication\n");
+        exit(EXIT_FAILURE);
+    }
+    for (int i = 0; i < p_res->rows; i++) {
+        for (int j = 0; j < p_res->cols; j++) {
+            *mat_idx(*p_res, i, j) = 0;
+            for (int k = 0; k < mat1.cols; k++) {
+                *mat_idx(*p_res, i, j) += *mat_idx(mat1, i, k) * *mat_idx(mat2, k, j);
+            }
+        }
+    }
+}
+
 void mat_copy(Matrix* p_mat1, Matrix mat2)
 {
     if (p_mat1->rows != mat2.rows || p_mat1->cols != mat2.cols) {

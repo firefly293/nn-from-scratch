@@ -16,8 +16,8 @@ int main() {
     FFNN ffnn = ffnn_create(input_dim, num_layers, layer_dims, seed,
                             leaky_relu_mat,
                             leaky_relu_derivative,
-                            identity_mat,
-                            identity_derivative);
+                            approx_sigmoid_mat,
+                            approx_sigmoid_derivative);
 
     // Print each layer and its weights and biases
     printf("Feedforward Neural Network:\n");
@@ -57,7 +57,7 @@ int main() {
     // Train the network
     int batch_size = 1;
     int num_epochs = 10000;
-    dtype learning_rate = 0.0001;
+    dtype learning_rate = 0.1;
     ffnn_train(&ffnn, 4, x, y_true, num_epochs, learning_rate, batch_size, 1);
 
     // Print each layer and its weights and biases
@@ -110,6 +110,12 @@ int main() {
 
     // Free the memory allocated for the neural network
     ffnn_free(&ffnn);
+
+    // Free x and y_true
+    for (int i = 0; i < 4; i++) {
+        mat_free(&x[i]);
+        mat_free(&y_true[i]);
+    }
 
     return EXIT_SUCCESS;
 }

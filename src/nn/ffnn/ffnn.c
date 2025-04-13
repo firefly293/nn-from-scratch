@@ -87,7 +87,7 @@ void ffnn_forward(FFNN *p_ffnn, Matrix input) {
     for (int i = 0; i < p_ffnn->num_layers; i++) {
         FFNNLayer *layer = &p_ffnn->layers[i];
         Matrix current_input = (i == 0) ? input : p_ffnn->layers[i - 1].outputs;
-        layer->outputs = mat_mult(layer->weights, current_input);
+        mat_mult_inplace(&layer->outputs, layer->weights, current_input);
         mat_add(&layer->outputs, layer->biases);
 
         // Apply activation function
@@ -210,7 +210,7 @@ dtype ffnn_loss(Matrix y_pred, Matrix y_true) {
 }
 
 dtype ffnn_backprop_batch(FFNN *p_ffnn, int batch_size, Matrix* x, Matrix* y_true) {
-
+    ffnn_zero_grad(p_ffnn);
     dtype loss = 0.0;
     // Accumulate gradients for each training example
     for (int i = 0; i < batch_size; i++) {
@@ -255,7 +255,6 @@ void ffnn_train(FFNN *p_ffnn, int num_data, Matrix* x, Matrix* y_true, int num_e
     for (int epoch = 0; epoch < num_epochs; epoch++) {
         dtype loss = 0.0;
         for (int i = 0; i < num_data; i += batch_size) {
-            ffnn_zero_grad(p_ffnn);
             int current_batch_size = (i + batch_size > num_data) ? num_data - i : batch_size;
             loss += ffnn_backprop_batch(p_ffnn, current_batch_size, &x[i], &y_true[i]);
             // Update weights and biases

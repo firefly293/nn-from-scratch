@@ -37,6 +37,9 @@ void mat_sub(Matrix* p_mat1, Matrix mat2);
 // Multiplies two matrices and returns the result
 Matrix mat_mult(Matrix mat1, Matrix mat2);
 
+// Multiplies two matrices and stores the result in p_res
+void mat_mult_inplace(Matrix* p_res, Matrix mat1, Matrix mat2);
+
 // Multiplies a matrix by a scalar
 void mat_mult_scalar(Matrix* p_mat, dtype scalar);
 
