@@ -107,6 +107,13 @@ int main() {
         printf("\n");
     }
 
+    // Predict the output for each of the training data
+    for (int i = 0; i < 4; i++) {
+        ffnn_forward(&ffnn, x[i]);
+        printf("Predicted output for input %d:\n", i);
+        mat_print(ffnn.layers[ffnn.num_layers - 1].activations);
+    }
+
 
     // Free the memory allocated for the neural network
     ffnn_free(&ffnn);
