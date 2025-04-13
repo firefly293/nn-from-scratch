@@ -134,7 +134,7 @@ void ffnn_backprop(FFNN *p_ffnn, Matrix x, Matrix y_true) {
         // compute the gradient of the outputs
         // which is activations_grad * derivative of the activation function
         for (int i = 0; i < layer->outputs_grad.rows; i++) {
-            *mat_idx(layer->outputs_grad, i, 0) = 
+            *mat_idx(layer->outputs_grad, i, 0) += 
                 *mat_idx(layer->activations_grad, i, 0) * 
                 relu_derivative(*mat_idx(layer->activations, i, 0));
         }
