@@ -4,7 +4,7 @@
 #include "../include/nn/ffnn.h"
 
 int main() {
-    int seed = 3;
+    int seed = 7;
 
     // Create a FFNN trained on the XOR problem
     // Input: 2, Hidden: 5, Output: 1
@@ -14,8 +14,8 @@ int main() {
 
     // Create the feedforward neural network
     FFNN ffnn = ffnn_create(input_dim, num_layers, layer_dims, seed,
-                            leaky_relu_mat,
-                            leaky_relu_derivative,
+                            approx_sigmoid_mat,
+                            approx_sigmoid_derivative,
                             approx_sigmoid_mat,
                             approx_sigmoid_derivative);
 
@@ -57,7 +57,7 @@ int main() {
     // Train the network
     int batch_size = 1;
     int num_epochs = 10000;
-    dtype learning_rate = 0.1;
+    dtype learning_rate = 0.01;
     ffnn_train(&ffnn, 4, x, y_true, num_epochs, learning_rate, batch_size, 1);
 
     // Print each layer and its weights and biases
@@ -72,7 +72,7 @@ int main() {
         printf("\n");
     }
 
-    int example = 1;
+    int example = 3;
     ffnn_forward(&ffnn, x[example]);
 
     printf("\nForward pass output:\n");
