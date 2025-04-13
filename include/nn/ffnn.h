@@ -54,17 +54,17 @@ void ffnn_zero_grad(FFNN *p_ffnn);
 // Function to perform backpropagation through the network and compute gradients for a single training example
 void ffnn_backprop(FFNN *p_ffnn, Matrix x,  Matrix y_true);
 
-// Function to perform backpropagation through the network and compute gradients for a batch of training examples
-void ffnn_backprop_batch(FFNN *p_ffnn, int batch_size, Matrix* x, Matrix* y_true);
-
 // Function to compute the loss between the predicted and true outputs
 dtype ffnn_loss(Matrix y_pred, Matrix y_true);
+
+// Function to perform backpropagation through the network and compute gradients for a batch of training examples, returns the loss
+dtype ffnn_backprop_batch(FFNN *p_ffnn, int batch_size, Matrix* x, Matrix* y_true);
 
 // Function to update the weights and biases using the computed gradients
 void ffnn_step(FFNN *p_ffnn, dtype learning_rate);
 
 // Function to train the FFNN
 // Takes in the training data, the number of epochs, the learning rate, and the batch size
-void ffnn_train(FFNN *p_ffnn, int num_data, Matrix* x, Matrix* y_true, int num_epochs, dtype learning_rate, int batch_size);
+void ffnn_train(FFNN *p_ffnn, int num_data, Matrix* x, Matrix* y_true, int num_epochs, dtype learning_rate, int batch_size, int verbose);
 
 #endif
