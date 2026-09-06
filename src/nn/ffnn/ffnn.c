@@ -86,7 +86,7 @@ void ffnn_forward(FFNN *p_ffnn, Matrix input) {
 
     for (int i = 0; i < p_ffnn->num_layers; i++) {
         FFNNLayer *layer = &p_ffnn->layers[i];
-        Matrix current_input = (i == 0) ? input : p_ffnn->layers[i - 1].outputs;
+        Matrix current_input = (i == 0) ? input : p_ffnn->layers[i - 1].activations;
         mat_mult_inplace(&layer->outputs, layer->weights, current_input);
         mat_add(&layer->outputs, layer->biases);
 
@@ -129,6 +129,17 @@ void ffnn_backprop(FFNN *p_ffnn, Matrix x, Matrix y_true) {
     if (x.rows != p_ffnn->input_dim || x.cols != 1) {
         fprintf(stderr, "Input dimensions do not match the network's input dimension\n");
         exit(EXIT_FAILURE);
+    }
+
+    // Zero out the intermediate gradients for this sample
+    for (int i = 0; i < p_ffnn->num_layers; i++) {
+        FFNNLayer *layer = &p_ffnn->layers[i];
+        for (int j = 0; j < layer->outputs_grad.size; j++) {
+            layer->outputs_grad.data[j] = 0.0;
+        }
+        for (int j = 0; j < layer->activations_grad.size; j++) {
+            layer->activations_grad.data[j] = 0.0;
+        }
     }
 
     Matrix y_pred = p_ffnn->layers[p_ffnn->num_layers - 1].activations;
@@ -253,14 +264,15 @@ void ffnn_step(FFNN *p_ffnn, dtype learning_rate) {
 
 void ffnn_train(FFNN *p_ffnn, int num_data, Matrix* x, Matrix* y_true, int num_epochs, dtype learning_rate, int batch_size, int verbose) {
     for (int epoch = 0; epoch < num_epochs; epoch++) {
-        dtype loss = 0.0;
+        dtype total_loss = 0.0;
         for (int i = 0; i < num_data; i += batch_size) {
             int current_batch_size = (i + batch_size > num_data) ? num_data - i : batch_size;
-            loss += ffnn_backprop_batch(p_ffnn, current_batch_size, &x[i], &y_true[i]);
+            dtype batch_loss = ffnn_backprop_batch(p_ffnn, current_batch_size, &x[i], &y_true[i]);
+            total_loss += batch_loss * current_batch_size;
             // Update weights and biases
             ffnn_step(p_ffnn, learning_rate);
         }
-        loss /= (dtype)((num_data - 1) / batch_size + 1);
+        dtype loss = total_loss / num_data;
 
         if (verbose) {
             printf("Epoch %d/%d, Loss: %.4f\n", epoch + 1, num_epochs, loss);

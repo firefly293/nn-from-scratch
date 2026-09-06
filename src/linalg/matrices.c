@@ -30,11 +30,17 @@ Matrix mat_create_rand(int rows, int cols, dtype min, dtype max, unsigned int se
         fprintf(stderr, "Memory allocation failed\n");
         exit(EXIT_FAILURE);
     }
-    if (seed != 0) {
+    static unsigned int last_seed = 0;
+    static int initialized = 0;
+
+    if (seed != 0 && seed != last_seed) {
         srand(seed);
+        last_seed = seed;
+        initialized = 1;
     }
-    else {
+    else if (seed == 0 && !initialized) {
         srand((unsigned int)time(NULL));
+        initialized = 1;
     }
     for (int i = 0; i < mat.size; i++) {
         mat.data[i] = min + ((dtype)rand() / RAND_MAX) * (max - min);
